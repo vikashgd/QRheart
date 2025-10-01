@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smith Family Coven</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0;
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            touch-action: pan-y;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            min-height: 300px;
+            background: #000;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            object-fit: cover;
+        }
+        
+        .content {
+            width: 100%;
+            padding: 20px 15px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2;
+            transform: translateY(100vh);
+            transition: transform 0.5s ease-out;
+            position: relative;
+        }
+        
+        .content.visible {
+            transform: translateY(0);
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        .description {
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+            padding: 0 10px;
+        }
+        
+        @media (min-width: 768px) {
+            .description {
+                font-size: 1.2rem;
+                padding: 0 20px;
+            }
+        }
+        
+        .share-section {
+            margin-top: 20px;
+        }
+        
+        .share-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        
+        @media (min-width: 768px) {
+            .share-title {
+                font-size: 1.8rem;
+            }
+        }
+        
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 0 auto;
+            max-width: 100%;
+            padding: 0 10px;
+        }
+        
+        .share-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+        }
+        
+        @media (min-width: 768px) {
+            .share-btn {
+                width: 110px;
+                height: 110px;
+            }
+        }
+        
+        .share-btn:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .share-btn i {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+        
+        @media (min-width: 768px) {
+            .share-btn i {
+                font-size: 3rem;
+            }
+        }
+        
+        .btn-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        @media (min-width: 768px) {
+            .btn-label {
+                font-size: 0.9rem;
+            }
+        }
+        
+        .whatsapp { color: #25D366; }
+        .instagram { color: #E1306C; }
+        .tiktok { color: #000; background: linear-gradient(45deg, #EE1D52, #69C9D0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .copy { color: #4CAF50; }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #aaa;
+            font-size: 0.8rem;
+            padding: 10px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* For very small screens */
+        @media (max-height: 500px) {
+            .video-container {
+                height: calc(100vh - 100px);
+            }
+            
+            .share-btn {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .share-btn i {
+                font-size: 2rem;
+            }
+            
+            .btn-label {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="video-container">
+        <iframe 
+            src="https://player.vimeo.com/video/1123440005?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;autoplay=1&amp;loop=1" 
+            frameborder="0" 
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" 
+            referrerpolicy="strict-origin-when-cross-origin" 
+            title="Smith Family Coven">
+        </iframe>
+    </div>
+    
+    <div class="content" id="content">
+        <h1>Smith Family Coven</h1>
+        <p class="description">Experience our special video creation. Share this moment with your friends and family!</p>
+        
+        <div class="share-section">
+            <h2 class="share-title">Share This Video</h2>
+            <div class="share-buttons">
+                <a href="https://wa.me/?text=Check%20out%20this%20video%20-%20https%3A%2F%2Fvikashgd.github.io%2FQRheart%2F" class="share-btn whatsapp" target="_blank">
+                    <i class="fab fa-whatsapp"></i>
+                    <span class="btn-label">WhatsApp</span>
+                </a>
+                <a href="https://www.instagram.com/sharer.php?u=https%3A%2F%2Fvikashgd.github.io%2FQRheart%2F" class="share-btn instagram" target="_blank">
+                    <i class="fab fa-instagram"></i>
+                    <span class="btn-label">Instagram</span>
+                </a>
+                <a href="https://www.tiktok.com/share?url=https%3A%2F%2Fvikashgd.github.io%2FQRheart%2F" class="share-btn tiktok" target="_blank">
+                    <i class="fab fa-tiktok"></i>
+                    <span class="btn-label">TikTok</span>
+                </a>
+                <div class="share-btn copy" onclick="copyLink()">
+                    <i class="fas fa-copy"></i>
+                    <span class="btn-label">Copy Link</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">Link copied to clipboard!</div>
+    
+    <footer>
+        <p>© 2023 Smith Family Coven | Shared via QR Code</p>
+    </footer>
+
+    <script>
+        // Current page URL
+        const currentUrl = window.location.href;
+        const videoTitle = "Smith Family Coven";
+        const videoDescription = "Watch our special video - Smith Family Coven";
+        
+        // Copy link to clipboard
+        function copyLink() {
+            navigator.clipboard.writeText(currentUrl).then(() => {
+                showNotification("Link copied to clipboard!");
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showNotification("Failed to copy link");
+            });
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Load Vimeo player API
+        const script = document.createElement('script');
+        script.src = 'https://player.vimeo.com/api/player.js';
+        document.head.appendChild(script);
+        
+        // Show content when user scrolls down
+        let contentVisible = false;
+        let lastScrollTop = 0;
+        
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 100 && !contentVisible) {
+                document.getElementById('content').classList.add('visible');
+                contentVisible = true;
+            } else if (scrollTop <= 100 && contentVisible) {
+                document.getElementById('content').classList.remove('visible');
+                contentVisible = false;
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+        
+        // Also show content when user taps near bottom of screen
+        document.addEventListener('touchend', function(e) {
+            const screenHeight = window.innerHeight;
+            const touchY = e.changedTouches[0].clientY;
+            
+            if (touchY > screenHeight * 0.8 && !contentVisible) {
+                document.getElementById('content').classList.add('visible');
+                contentVisible = true;
+            }
+        });
+    </script>
+</body>
+</html>
